@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:24px;background:#f5f5f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1c1917;">
+<div style="max-width:640px;margin:0 auto;">
+
+  <h2 style="margin:0 0 4px;">MXB Daily Report</h2>
+  <p style="margin:0 0 20px;color:#78716c;font-size:14px;">{{ report_date }}</p>
+
+  <!-- Yesterday headline -->
+  <div style="background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:16px 20px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;font-size:13px;color:#78716c;text-transform:uppercase;letter-spacing:.05em;">
+      Yesterday ({{ yesterday.day }}) &middot; preliminary*
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
+      <tr>
+        <td style="padding:4px 0;">Spend (Meta / Google)</td>
+        <td align="right" style="font-weight:600;">${{ "%.0f"|format(yesterday.meta_spend) }} / ${{ "%.0f"|format(yesterday.google_spend) }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Signup forms completed</td>
+        <td align="right" style="font-weight:600;">{{ yesterday.signup_forms_completed }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Accounts created (validated)</td>
+        <td align="right" style="font-weight:600;">{{ yesterday.accounts_created }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">First real estimates</td>
+        <td align="right" style="font-weight:600;">{{ yesterday.first_estimates }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Subscriptions started</td>
+        <td align="right" style="font-weight:600;">{{ yesterday.subscriptions_started }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">7-day trailing CPL</td>
+        <td align="right" style="font-weight:600;">{% if yesterday.cpl_7d_trailing %}${{ "%.0f"|format(yesterday.cpl_7d_trailing) }}{% else %}&ndash;{% endif %}</td>
+      </tr>
+    </table>
+  </div>
+
+  {% if d2 %}
+  <!-- D-2 locked -->
+  <div style="background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:16px 20px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;font-size:13px;color:#78716c;text-transform:uppercase;letter-spacing:.05em;">
+      {{ d2.day }} &middot; final
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
+      <tr>
+        <td style="padding:4px 0;">Spend</td>
+        <td align="right" style="font-weight:600;">${{ "%.0f"|format(d2.meta_spend + d2.google_spend) }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Accounts created</td>
+        <td align="right" style="font-weight:600;">{{ d2.accounts_created }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">First real estimates</td>
+        <td align="right" style="font-weight:600;">{{ d2.first_estimates }}</td>
+      </tr>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- 7-day summary -->
+  <div style="background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:16px 20px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;font-size:13px;color:#78716c;text-transform:uppercase;letter-spacing:.05em;">
+      Trailing 7 days
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
+      <tr>
+        <td style="padding:4px 0;">Total spend</td>
+        <td align="right" style="font-weight:600;">${{ "%.0f"|format(wk.total_spend) }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Accounts created</td>
+        <td align="right" style="font-weight:600;">{{ wk.accounts }}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Blended CPL (validated)</td>
+        <td align="right" style="font-weight:600;">{% if wk.cpl %}${{ "%.0f"|format(wk.cpl) }}{% else %}&ndash;{% endif %}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Activation rate (first estimate / account)</td>
+        <td align="right" style="font-weight:600;">{% if wk.activation_rate %}{{ wk.activation_rate }}%{% else %}&ndash;{% endif %}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;">Subscriptions started</td>
+        <td align="right" style="font-weight:600;">{{ wk.subs }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Daily table -->
+  <div style="background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:16px 20px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;font-size:13px;color:#78716c;text-transform:uppercase;letter-spacing:.05em;">
+      Last 7 days
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;">
+      <tr style="color:#78716c;">
+        <td style="padding:4px 0;">Day</td>
+        <td align="right">Spend</td>
+        <td align="right">Signups</td>
+        <td align="right">Accounts</td>
+        <td align="right">Est.</td>
+        <td align="right">Subs</td>
+      </tr>
+      {% for r in rows %}
+      <tr style="border-top:1px solid #f5f5f4;">
+        <td style="padding:4px 0;">{{ r.day.strftime('%a %-m/%-d') }}</td>
+        <td align="right">${{ "%.0f"|format(r.meta_spend + r.google_spend) }}</td>
+        <td align="right">{{ r.signup_forms_completed }}</td>
+        <td align="right">{{ r.accounts_created }}</td>
+        <td align="right">{{ r.first_estimates }}</td>
+        <td align="right">{{ r.subscriptions_started }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <p style="font-size:12px;color:#a8a29e;margin:0;">
+    *D-1 is preliminary; Meta restates spend up to 48h. Accounts = server-side account_created (validated), not platform-reported conversions.
+  </p>
+
+</div>
+</body>
+</html>
