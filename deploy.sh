@@ -8,6 +8,14 @@ SA=daily-report@${PROJECT}.iam.gserviceaccount.com
 
 # Service account + perms
 gcloud iam service-accounts create daily-report --project=$PROJECT || true
+
+# Wait for the new service account to propagate through IAM before binding roles
+# (create is eventually consistent; an immediate binding can fail "does not exist")
+until gcloud iam service-accounts describe "$SA" --project=$PROJECT >/dev/null 2>&1; do
+  echo "Waiting for service account $SA to propagate..."
+  sleep 5
+done
+
 gcloud projects add-iam-policy-binding $PROJECT \
   --member="serviceAccount:${SA}" --role="roles/bigquery.jobUser"
 gcloud projects add-iam-policy-binding $PROJECT \
@@ -25,7 +33,7 @@ gcloud run jobs deploy daily-report \
   --source . \
   --project=$PROJECT --region=$REGION \
   --service-account=$SA \
-  --set-env-vars="GCP_PROJECT=${PROJECT},REPORT_FROM=MXB Reports <reports@mxbuild.co>,REPORT_TO=noah@softpath.co" \
+  --set-env-vars="^|^GCP_PROJECT=${PROJECT}|REPORT_FROM=MXB Reports <reports@mail.softpath.co>|REPORT_TO=jammil.handal@prth.com,susana.arce@prth.com,atish.samant@prth.com,ctr.andrea.scott@prth.com,noah@softpath.co" \
   --set-secrets="RESEND_API_KEY=resend-api-key:latest" \
   --max-retries=1 --task-timeout=300
 
