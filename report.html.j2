@@ -6,6 +6,15 @@
   <h2 style="margin:0 0 4px;">MXB Daily Report</h2>
   <p style="margin:0 0 20px;color:#78716c;font-size:14px;">{{ report_date }}</p>
 
+  {% if stale.is_stale %}
+  <!-- Staleness warning: source table has not refreshed to yesterday -->
+  <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:12px 16px;margin-bottom:16px;color:#991b1b;font-size:14px;line-height:1.4;">
+    <strong>&#9888; Data may be stale.</strong> The latest available day is {{ stale.latest_day }},
+    which is {{ stale.days_behind }} day{{ '' if stale.days_behind == 1 else 's' }} behind yesterday.
+    All figures below reflect {{ stale.latest_day }}, not yesterday.
+  </div>
+  {% endif %}
+
   <!-- Yesterday headline -->
   <div style="background:#fff;border:1px solid #e7e5e4;border-radius:8px;padding:16px 20px;margin-bottom:16px;">
     <p style="margin:0 0 12px;font-size:13px;color:#78716c;text-transform:uppercase;letter-spacing:.05em;">
